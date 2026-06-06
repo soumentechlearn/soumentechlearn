@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOUMEN_TECH_LEARN | Advanced Cyber & Computer Academy</title>
+    <!-- Three.js Library for 3D Cyber Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #020617;
+            --card-bg: #0b1528;
+            --primary-neon: #00f2fe;
+            --secondary-neon: #4facfe;
+            --text-main: #e2e8f0;
+            --text-dim: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+        body { background-color: var(--bg-color); color: var(--text-main); overflow-x: hidden; }
+
+        /* --- 3D INTRO PRELOADER LAYER --- */
+        #intro-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background-color: #000; z-index: 9999; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.5s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #three-canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .terminal-box {
+            position: relative; z-index: 2; text-align: center; background: rgba(2, 6, 23, 0.85);
+            padding: 30px; border: 2px solid var(--primary-neon); border-radius: 8px;
+            box-shadow: 0 0 30px var(--primary-neon); max-width: 500px; width: 90%;
+        }
+        .terminal-text { color: var(--primary-neon); font-size: 1.2rem; margin-bottom: 20px; border-right: 2px solid; white-space: nowrap; animation: typing 3s steps(30, end), blink 0.5s step-end infinite alternate; overflow: hidden; }
+        .enter-btn {
+            background: transparent; color: #fff; border: 1px solid var(--secondary-neon);
+            padding: 12px 30px; font-size: 1.1rem; cursor: pointer; border-radius: 4px;
+            text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.3);
+        }
+        .enter-btn:hover { background: var(--secondary-neon); color: var(--bg-color); box-shadow: 0 0 25px var(--secondary-neon); font-weight: bold; }
+
+        /* --- MAIN WEBSITE HEADER & CONTENT --- */
+        header { background: rgba(11, 21, 40, 0.8); border-bottom: 1px solid rgba(0, 242, 254, 0.2); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: var(--primary-neon); font-size: 1.6rem; font-weight: bold; letter-spacing: 3px; text-shadow: 0 0 10px var(--primary-neon); }
+        nav a { color: var(--text-dim); text-decoration: none; margin-left: 25px; font-size: 1rem; transition: color 0.3s; }
+        nav a:hover { color: var(--primary-neon); }
+
+        .hero-section { text-align: center; padding: 100px 20px; background: radial-gradient(circle at center, #0b1c3a 0%, var(--bg-color) 70%); }
+        .hero-section h1 { font-size: 3rem; margin-bottom: 20px; color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.2); }
+        .hero-section p { color: var(--text-dim); font-size: 1.2rem; max-width: 700px; margin: 0 auto 40px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .section-title { font-size: 2.2rem; color: var(--primary-neon); text-transform: uppercase; margin-bottom: 40px; border-left: 5px solid var(--primary-neon); padding-left: 15px; letter-spacing: 2px; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-bottom: 80px; }
+        .premium-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 25px; transition: all 0.4s ease; display: flex; flex-direction: column; justify-content: space-between; }
+        .premium-card:hover { transform: translateY(-10px); border-color: var(--primary-neon); box-shadow: 0 10px 30px rgba(0, 242, 254, 0.15); }
+        
+        .card-tag { color: var(--primary-neon); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; font-weight: bold; }
+        .premium-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #fff; }
+        .premium-card p { color: var(--text-dim); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; }
+        
+        .visual-box { width: 100%; height: 160px; background: linear-gradient(135deg, #0d2547, #061124); border-radius: 6px; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px dashed rgba(0,242,254,0.3); position: relative; }
+        .visual-box::before { content: "/// CONNECTING NODE_"; position: absolute; font-size: 0.7rem; color: rgba(0,242,254,0.4); top: 10px; left: 10px; }
+        
+        .code-snippet { background: #040d1a; padding: 12px; border-radius: 4px; font-size: 0.8rem; color: #4af7a7; border-left: 3px solid #4af7a7; margin-top: auto; overflow-x: auto; }
+
+        footer { background: #01040a; text-align: center; padding: 30px; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink { from { border-color: transparent } to { border-color: var(--primary-neon); } }
+    </style>
+</head>
+<body>
+
+    <!-- ================= 1. 3D INTRO OVERLAY LAYER ================= -->
+    <div id="intro-overlay">
+        <div id="three-canvas-container"></div>
+        <div class="terminal-box">
+            <div class="terminal-text">> SOUMEN_TECH_LEARN OS_INITIALIZING...</div>
+            <p style="color: var(--text-dim); margin-bottom: 25px; font-size: 0.9rem;">Click below to load the 3D educational environment.</p>
+            <button class="enter-btn" onclick="enterWebsite()">ACCESS SYSTEM</button>
+        </div>
+    </div>
+
+    <!-- ================= 2. MAIN WEBSITE CONTENT ================= -->
+    <header>
+        <div class="logo">SOUMEN_TECH_LEARN</div>
+        <nav>
+            <a href="#basic">Fundamentals</a>
+            <a href="#networking">Networking</a>
+            <a href="#languages">Programming</a>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <h1>MASTER THE DIGITAL REALM</h1>
+        <p>Comprehensive computer education from core fundamentals to complex architecture and matrix programming. Organized systematically by Soumen Tech Learn.</p>
+    </section>
+
+    <div class="container">
+        
+        <!-- SECTION 1: COMPUTER FUNDAMENTALS -->
+        <h2 id="basic" class="section-title">01. Computer Architecture & Fundamentals</h2>
+        <div class="grid-layout">
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Level 01: Hardware</div>
+                    <div class="visual-box" style="background: radial-gradient(#11294c, #020617); color: var(--primary-neon); font-weight: bold;">[ CPU & RAM ARCHITECTURE ]</div>
+                    <h3>Processor Mechanics & Architecture</h3>
+                    <p>Deep-dive into the Central Processing Unit (CPU), understanding ALU, control units, clock cycles, and how cache memory memory hierarchies speed up execution pipelines.</p>
+                </div>
+                <div class="code-snippet">SYS_CLK // 4.2GHz_ACTIVE</div>
+            </div>
+
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Level 02: Storage</div>
+                    <div class="visual-box" style="background: repeating-linear-gradient(45deg, #07162c, #07162c 10px, #0b1f3d 10px, #0b1f3d 20px); color: var(--secondary-neon);">[ MEMORY MATRIX ]</div>
+                    <h3>Solid State vs. Magnetic Storage</h3>
+                    <p>Detailed analysis of non-volatile storage systems. Learning file allocation tables, NTFS, EXT4 filesystems, and low-level block structures of SSDs and HDDs.</p>
+                </div>
+                <div class="code-snippet">FS_MOUNT // DEV_SDA1_SUCCESS</div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: ADVANCED NETWORKING -->
+        <h2 id="networking" class="section-title">02. Advanced Computer Networking</h2>
+        <div class="grid-layout">
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Protocols</div>
+                    <div class="visual-box" style="font-family: monospace; font-size: 0.8rem; color: #00f2fe; padding: 20px; text-align: left;">OSI LAYER MODEL<br>7. Application<br>4. Transport (TCP/UDP)<br>3. Network (IP)</div>
+                    <h3>The OSI Model & TCP/IP Stack</h3>
+                    <p>Comprehensive architectural breakdown of data encapsulation across the 7 layers of OSI model. Master packet construction, handshakes, and routing protocols.</p>
+                </div>
+                <div class="code-snippet">TCP_HANDSHAKE // SYN -> SYN-ACK -> ACK</div>
+            </div>
+
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Security</div>
+                    <div class="visual-box" style="background: radial-gradient(circle, #1a0b2e 0%, #020617 100%); color: #ff007f;">[ CYBER FIREWALL MATRIX ]</div>
+                    <h3>Network Topologies & Cyber Defense</h3>
+                    <p>Understand how modern enterprise networks are secured using WAN, LAN, DMZ segmentation, packet sniffing, Intrusion Detection Systems (IDS), and encryption standards.</p>
+                </div>
+                <div class="code-snippet">IPTABLES -A INPUT -j DROP</div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: PROGRAMMING LANGUAGES -->
+        <h2 id="languages" class="section-title">03. Programming Language Matrix</h2>
+        <div class="grid-layout">
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Low-Level Control</div>
+                    <div class="visual-box" style="color: #4af7a7;">[ C / C++ ENGINE ]</div>
+                    <h3>C & C++ Programming</h3>
+                    <p>The foundation of computer science. Learn manual memory management using pointers, complex data structures, hardware integration, and object-oriented paradigms.</p>
+                </div>
+                <div class="code-snippet">int *ptr = malloc(sizeof(int));</div>
+            </div>
+
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Data & AI Standard</div>
+                    <div class="visual-box" style="color: #ffd43b;">[ PYTHON AUTOMATION ]</div>
+                    <h3>Python Language Suite</h3>
+                    <p>Highly versatile language structure. Detailed study from core loops, object structures, to high-level automation scripts, data science engines, and neural network mapping.</p>
+                </div>
+                <div class="code-snippet">def decrypt(packet): return data</div>
+            </div>
+
+            <div class="premium-card">
+                <div>
+                    <div class="card-tag">Web Architecture</div>
+                    <div class="visual-box" style="color: #f7df1e;">[ JAVASCRIPT ASYNC ]</div>
+                    <h3>JavaScript & Engine Mechanics</h3>
+                    <p>Master asynchronous architectures. Deep dive into V8 engine mechanics, execution contexts, event loops, promises, and backend node processing arrays.</p>
+                </div>
+                <div class="code-snippet">async function fetchNodes() { await ... }</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SOUMEN_TECH_LEARN | SYSTEM STATUS: SECURE</p>
+    </footer>
+
+    <!-- THREE.JS SCRIPT -->
+    <script>
+        const container = document.getElementById('three-canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        const geometry = new THREE.BufferGeometry();
+        const verticesCount = 700;
+        const positions = new Float32Array(verticesCount * 3);
+
+        for(let i=0; i < verticesCount * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 10;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const material = new THREE.PointsMaterial({
+            color: 0x00f2fe,
+            size: 0.03,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+        camera.position.z = 3;
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.001;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.001;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            points.rotation.y += 0.002;
+            points.rotation.x += 0.001;
+            
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function enterWebsite() {
+            const overlay = document.getElementById('intro-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.body.style.overflowY = 'auto';
+            }, 1500);
+        }
+        document.body.style.overflowY = 'hidden';
+    </script>
+</body>
+</html>
